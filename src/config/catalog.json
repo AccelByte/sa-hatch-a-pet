@@ -1,0 +1,63 @@
+{
+  "namespace": "sademo-hatchapet",
+  "storeId": "f1379a616402416cbe0cb1aff8d886a0",
+  "items": [
+    {
+      "species": "cat",
+      "lootBox": "egg",
+      "weight": 40,
+      "sku": "hap-pet-cat",
+      "itemId": "bf4e0e6c2887483c9cf32bc54a3e7149"
+    },
+    {
+      "species": "giraffe",
+      "lootBox": "egg",
+      "weight": 25,
+      "sku": "hap-pet-giraffe",
+      "itemId": "9b3c4c394e434d53ac61d546212f6e01"
+    },
+    {
+      "species": "elephant",
+      "lootBox": "egg",
+      "weight": 15,
+      "sku": "hap-pet-elephant",
+      "itemId": "36ba9bbf719d4fba810be44bf728d5ed"
+    },
+    {
+      "species": "whale",
+      "lootBox": "rare-egg",
+      "weight": 10,
+      "sku": "hap-pet-whale",
+      "itemId": "0c3b4df3d4994bc3a2714ae07a9384e9"
+    },
+    {
+      "species": "lion",
+      "lootBox": "rare-egg",
+      "weight": 7,
+      "sku": "hap-pet-lion",
+      "itemId": "826d46d21a5b41f6996f0c38b7dd1d77"
+    },
+    {
+      "species": "dragon",
+      "lootBox": "rare-egg",
+      "weight": 3,
+      "sku": "hap-pet-dragon",
+      "itemId": "00efe1d9257f4e158bfafba465217438"
+    },
+    {
+      "species": "egg",
+      "weight": 0,
+      "sku": "hap-mystery-egg",
+      "itemId": "15c4255ad2fc44ec80f1c318aade4404"
+    },
+    {
+      "species": "rare-egg",
+      "weight": 0,
+      "sku": "hap-rare-egg",
+      "itemId": "ec717321f29240b496224c405c178c30"
+    }
+  ],
+  "publishedStoreId": "50f243dc5419490ca96d578d577fbdaa",
+  "verifiedAt": "2026-10-23",
+  "catalogCurrency": "HAP"
+}

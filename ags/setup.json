@@ -1,0 +1,130 @@
+{
+  "$comment": "Hatch a Pet AGS environment setup. Apply the steps in order. `{{name}}` is an input or an output captured by an earlier step. Request bodies are the ones used for the reference namespace. Check each endpoint against your environment's API reference before sending it. See AGENTS.md for the procedure.",
+  "version": 1,
+
+  "inputs": {
+    "baseUrl": { "description": "Game API base URL, e.g. https://<studio>-<game>.prod.gamingservices.accelbyte.io. Use the game host, not the Admin Portal host.", "example": "https://my-studio-hatchapet.prod.gamingservices.accelbyte.io" },
+    "namespace": { "description": "Game namespace ID.", "example": "my-studio-hatchapet" },
+    "clientId": { "description": "Public IAM client ID used by the browser. Never a confidential client or secret.", "example": "0123456789abcdef0123456789abcdef" }
+  },
+
+  "prerequisites": [
+    { "id": "public-client", "how": "Admin Portal > IAM > OAuth Clients", "check": "A Public client exists for the game. It has no secret and needs no client permissions. A new namespace's Default Game Client works. For AGS CLI login with the same client, add redirect URI http://127.0.0.1:8080." },
+    { "id": "device-login", "how": "Admin Portal > Login Methods > Device ID", "check": "Device ID login is added and active, with redirect URI http://127.0.0.1. If it is missing, device login fails with platform client not found or 401 unauthorized_client. It can be created with POST /iam/v3/admin/namespaces/{{namespace}}/platforms/device/clients (CLI: ags iam platform-credentials create --platform-id device), body { \"PlatformName\": \"Device\", \"IsActive\": true, \"RedirectUri\": \"http://127.0.0.1\" } with every other required field empty." },
+    { "id": "operator-access", "how": "An AGS CLI or MCP session, or an Admin Portal user, with Store, Item, Currency, Statistic Configuration and Reward admin permissions in the namespace", "check": "Operator credentials are used for setup only. They must never reach the game, .env files or the repository." }
+  ],
+
+  "templates": {
+    "regionData": { "US": [{ "price": 0, "discountPercentage": 0, "discountAmount": 0, "discountedPrice": 0, "currencyCode": "HAP", "currencyType": "VIRTUAL", "currencyNamespace": "{{namespace}}" }] },
+    "hiddenItem": { "categoryPath": "", "status": "ACTIVE", "listable": false, "purchasable": false, "sellable": false, "maxCount": -1, "maxCountPerUser": -1 },
+    "stackablePet": { "itemType": "INGAMEITEM", "entitlementType": "CONSUMABLE", "stackable": true, "useCount": 1 },
+    "clientStat": { "minimum": 0, "maximum": 9007199254740991, "defaultValue": 0, "incrementOnly": true, "setAsGlobal": false, "setBy": "CLIENT", "isPublic": false, "ignoreAdditionalDataOnValueRejected": true, "visibility": "SHOWALL" }
+  },
+
+  "steps": [
+    {
+      "id": "currency",
+      "purpose": "AGS needs regional price data even for items that are never sold. This currency exists only for that zero-price metadata. No wallet or purchase uses it.",
+      "request": { "method": "POST", "path": "/platform/admin/namespaces/{{namespace}}/currencies" },
+      "body": { "currencyCode": "HAP", "currencySymbol": "HAP", "currencyType": "VIRTUAL", "decimals": 0, "localizationDescriptions": { "en": "Hatch a Pet catalog metadata only" } },
+      "ifExists": "Reuse it if a VIRTUAL currency HAP already exists."
+    },
+    {
+      "id": "store",
+      "purpose": "Draft store that holds the catalog.",
+      "request": { "method": "POST", "path": "/platform/admin/namespaces/{{namespace}}/stores" },
+      "body": { "title": "Hatch a Pet", "defaultLanguage": "en", "defaultRegion": "US", "supportedLanguages": ["en"], "supportedRegions": ["US"] },
+      "ifExists": "Reuse the namespace's existing draft store.",
+      "outputs": { "storeId": "$.storeId" }
+    },
+    {
+      "id": "pet-items",
+      "purpose": "Six hatchable pets. Stackable consumables keep duplicates in one entitlement whose useCount is the owned count.",
+      "forEach": [
+        { "key": "cat", "name": "Cat", "sku": "hap-pet-cat" },
+        { "key": "giraffe", "name": "Giraffe", "sku": "hap-pet-giraffe" },
+        { "key": "elephant", "name": "Elephant", "sku": "hap-pet-elephant" },
+        { "key": "whale", "name": "Whale", "sku": "hap-pet-whale" },
+        { "key": "lion", "name": "Lion", "sku": "hap-pet-lion" },
+        { "key": "dragon", "name": "Dragon", "sku": "hap-pet-dragon" }
+      ],
+      "request": { "method": "POST", "path": "/platform/admin/namespaces/{{namespace}}/items?storeId={{storeId}}" },
+      "body": { "$merge": ["hiddenItem", "stackablePet"], "name": "{{name}}", "sku": "{{sku}}", "localizations": { "en": { "title": "{{name}}" } }, "regionData": "$template:regionData" },
+      "outputs": { "items.{{key}}.itemId": "$.itemId" }
+    },
+    {
+      "id": "starter-dog-item",
+      "purpose": "Starter pet. DURABLE, so players cannot consume it. Not in any loot box.",
+      "request": { "method": "POST", "path": "/platform/admin/namespaces/{{namespace}}/items?storeId={{storeId}}" },
+      "body": { "$merge": ["hiddenItem"], "name": "Dog", "sku": "hap-pet-dog", "itemType": "INGAMEITEM", "entitlementType": "DURABLE", "stackable": false, "localizations": { "en": { "title": "Dog", "description": "Starter pet granted to every player." } }, "regionData": "$template:regionData" },
+      "outputs": { "items.dog.itemId": "$.itemId" }
+    },
+    {
+      "id": "egg-items",
+      "purpose": "Two loot-box eggs. Give each pet its own one-item REWARD entry so per-pet weights hold. Do not use a PROBABILITY_GROUP.",
+      "forEach": [
+        { "key": "egg", "name": "Common Egg", "sku": "hap-mystery-egg", "pool": [["cat", 40], ["giraffe", 25], ["elephant", 15]] },
+        { "key": "rare-egg", "name": "Rare Egg", "sku": "hap-rare-egg", "pool": [["whale", 10], ["lion", 7], ["dragon", 3]] }
+      ],
+      "request": { "method": "POST", "path": "/platform/admin/namespaces/{{namespace}}/items?storeId={{storeId}}" },
+      "body": {
+        "$merge": ["hiddenItem"], "name": "{{name}}", "sku": "{{sku}}", "itemType": "LOOTBOX", "entitlementType": "CONSUMABLE", "stackable": true, "useCount": 1,
+        "localizations": { "en": { "title": "{{name}}" } }, "regionData": "$template:regionData",
+        "lootBoxConfig": {
+          "rollFunction": "DEFAULT", "rewardCount": 1,
+          "rewards": { "$forEachInPool": { "name": "{{pet}}", "type": "REWARD", "weight": "{{weight}}", "lootBoxItems": [{ "itemId": "{{items.<pet>.itemId}}", "itemSku": "hap-pet-{{pet}}", "itemType": "INGAMEITEM", "count": 1 }] } }
+        }
+      },
+      "outputs": { "items.{{key}}.itemId": "$.itemId" }
+    },
+    {
+      "id": "publish",
+      "purpose": "Players read and consume the published catalog, not the draft.",
+      "request": { "method": "PUT", "path": "/platform/admin/namespaces/{{namespace}}/stores/{{storeId}}/catalogChanges/publishAll" },
+      "then": { "method": "GET", "path": "/platform/admin/namespaces/{{namespace}}/stores/published" },
+      "outputs": { "publishedStoreId": "$.storeId" },
+      "verify": "Read back every item from the published store: ACTIVE, listable false, purchasable false. Each egg has rewardCount 1 and exactly its three pets with the weights above."
+    },
+    {
+      "id": "statistics",
+      "purpose": "Client-writable counters. Raising one fires a statItemUpdated event that a Reward listens for.",
+      "forEach": [
+        { "statCode": "hap-completed-trips", "name": "Completed meadow trips" },
+        { "statCode": "hap-hard-trips", "name": "Completed hard meadow trips" },
+        { "statCode": "hap-starter-dog", "name": "Starter Dog requests" }
+      ],
+      "request": { "method": "POST", "path": "/social/v1/admin/namespaces/{{namespace}}/stats" },
+      "body": { "$merge": ["clientStat"], "statCode": "{{statCode}}", "name": "{{name}}", "description": "Client-writable trigger for a native Reward." }
+    },
+    {
+      "id": "rewards",
+      "purpose": "Grant items when a statistic increases. Set caps explicitly. The starter Dog cap of 1 per user is what guarantees a single Dog.",
+      "forEach": [
+        { "rewardCode": "hap-trip-egg", "statCode": "hap-completed-trips", "item": "egg", "maxAwardedPerUser": 2147483647, "output": "commonReward" },
+        { "rewardCode": "hap-hard-trip-egg", "statCode": "hap-hard-trips", "item": "rare-egg", "maxAwardedPerUser": 2147483647, "output": "rareReward" },
+        { "rewardCode": "hap-starter-dog", "statCode": "hap-starter-dog", "item": "dog", "maxAwardedPerUser": 1, "output": "dogReward" }
+      ],
+      "request": { "method": "POST", "path": "/platform/admin/namespaces/{{namespace}}/rewards" },
+      "body": {
+        "rewardCode": "{{rewardCode}}", "eventTopic": "statistic", "maxAwarded": 2147483647, "maxAwardedPerUser": "{{maxAwardedPerUser}}",
+        "rewardConditions": [{ "conditionName": "{{rewardCode}}", "eventName": "statItemUpdated", "condition": "$.[?(@.statCode == \"{{statCode}}\" && @.inc > 0)]", "rewardItems": [{ "identityType": "ITEM_ID", "itemId": "{{items.<item>.itemId}}", "quantity": 1 }] }]
+      },
+      "outputs": { "{{output}}Id": "$.rewardId" }
+    }
+  ],
+
+  "writeConfig": [
+    { "file": ".env.local", "values": { "VITE_AGS_BASE_URL": "{{baseUrl}}", "VITE_AGS_NAMESPACE": "{{namespace}}", "VITE_AGS_CLIENT_ID": "{{clientId}}" } },
+    { "file": "src/config/catalog.json", "values": { "namespace": "{{namespace}}", "storeId": "{{storeId}}", "publishedStoreId": "{{publishedStoreId}}", "catalogCurrency": "HAP", "verifiedAt": "<today, YYYY-MM-DD>", "items[species=*].itemId": "{{items.<species>.itemId}}" }, "note": "Keep species, sku, lootBox and weight as they are. Only the IDs change." },
+    { "file": "src/config/egg-awards.json", "values": { "namespace": "{{namespace}}", "rewardId": "{{commonRewardId}}", "rareRewardId": "{{rareRewardId}}" } },
+    { "file": "src/config/starter-dog.json", "values": { "namespace": "{{namespace}}", "itemId": "{{items.dog.itemId}}", "rewardId": "{{dogRewardId}}" } }
+  ],
+
+  "verify": [
+    "pnpm typecheck && pnpm lint && pnpm build",
+    "pnpm dev, open http://localhost:5173 and select Play. The meadow opens, which proves device login and the entitlement read.",
+    "Within a few seconds the collection shows the starter Dog, which proves the statistic, reward and cap path.",
+    "Win a Normal round and search until the egg is found. A Common Egg appears, then hatching reveals a Cat, Giraffe or Elephant.",
+    "Reload. The same player and collection come back."
+  ]
+}

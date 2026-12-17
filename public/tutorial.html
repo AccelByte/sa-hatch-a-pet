@@ -1,0 +1,308 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="favicon.svg"><title>Hatch a Pet — Tutorial</title>
+<style>html{scroll-behavior:smooth}body{margin:0;background:#e7efd6;color:#463b31;font:17px/1.7 system-ui,sans-serif}main{max-width:980px;margin:32px auto;padding:48px 64px;background:#fffdf8;border-radius:26px}h1{font-size:44px;line-height:1.15}h2{font-size:29px;margin-top:54px;border-top:1px solid #d0e0b4;padding-top:28px}h3{font-size:22px;margin-top:32px}a{color:#47704d}code{font-size:.89em;overflow-wrap:anywhere}pre{background:#edf1e5;padding:20px;overflow:auto;border-radius:12px;line-height:1.5}pre code{white-space:pre-wrap}table{border-collapse:collapse;width:100%;font-size:15px;margin:20px 0}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #d0e0b4}th{background:#edf1e5}.note{padding:18px 22px;background:#f5eddb;border-left:4px solid #b08c50;border-radius:8px}.badge{font-weight:700;color:#47704d;letter-spacing:.08em;font-size:13px}figure{margin:26px 0}img{max-width:100%;height:auto;border-radius:14px}figcaption{font-size:14px;color:#756b60}nav{background:#edf1e5;padding:20px 28px;border-radius:16px}nav ol{columns:2;padding-left:22px}.lead{font-size:21px;color:#756b60}@media(max-width:700px){main{margin:0;padding:25px}h1{font-size:34px}nav ol{columns:1}table{font-size:13px}}@media print{body{background:white}main{margin:0;padding:0;max-width:none}nav{display:none}h2,h3{break-after:avoid}figure,pre,tr{break-inside:avoid}}.links{margin:24px 0;display:flex;flex-wrap:wrap;gap:12px}.button{display:inline-block;padding:10px 20px;border-radius:999px;background:#47704d;color:#fff;text-decoration:none;font-weight:600}.button.secondary{background:#edf1e5;color:#47704d}.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:f}.flow li{background:#edf1e5;border-radius:14px;padding:14px;font-size:15px;line-height:1.4}.flow b{display:block;color:#47704d;letter-spacing:.06em;text-transform:uppercase;font-size:13px;margin-bottom:4px}.todo{background:#fde8c8;border:1px dashed #b08c50;padding:1px 6px;border-radius:6px;font-size:.92em}td ol{margin:4px 0;padding-left:20px}@media(max-width:700px){.flow{grid-template-columns:1fr 1fr}}@media print{.todo{border:1px solid #b08c50}}
+/* Keep section navigation visible beside the article. */
+*{box-sizing:border-box}.layout{max-width:1450px;margin:32px auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}main{min-width:0;width:100%;margin:0;max-width:none;padding:48px}.sidebar{position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow:auto;background:#edf1e5;border-radius:16px;padding:20px 16px}.toc summary{cursor:pointer;font-weight:750;padding:0 8px 12px}.sidebar nav{padding:0;background:transparent}.sidebar nav ol{columns:1;margin:0;padding-left:28px}.sidebar li{padding:2px 0;font-size:14px;line-height:1.45}.sidebar a{display:block;padding:7px 8px;text-decoration:none;border-radius:6px}.sidebar a:hover,.sidebar a[aria-current="location"]{background:#d7e4c5;color:#294b31}.sidebar a[aria-current="location"]{font-weight:700}h2[id]{scroll-margin-top:24px}:focus-visible{outline:3px solid #9a742b;outline-offset:3px}.skip-link{position:fixed;top:-100px;left:16px;z-index:20;background:#fffdf8;padding:10px 16px}.skip-link:focus{top:12px}
+@media(max-width:900px){.layout{display:block;margin:20px auto;padding:0 16px}.sidebar{position:static;max-height:none;margin-bottom:20px}.toc summary{padding-bottom:0}.toc[open] summary{padding-bottom:12px}.sidebar nav{max-height:55dvh;overflow:auto}main{padding:32px 24px}.sidebar li{font-size:16px}}
+@media(max-width:500px){.layout{padding:0 10px;margin:10px auto}main{padding:26px 18px}table{display:block;overflow-x:auto}h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.layout{display:block;margin:0;padding:0}.sidebar,.skip-link{display:none}main{padding:0}}
+</style>
+<body><a class="skip-link" href="#tutorial">Skip to tutorial</a><div class="layout"><aside class="sidebar"><details class="toc" open><summary>In this tutorial</summary><nav aria-label="Tutorial sections"><ol>
+<li><a href="#start">Before you start</a></li><li><a href="#how">How egg hatching works</a></li><li><a href="#rules">Define the game rules</a></li><li><a href="#services">Choose the AGS services</a></li><li><a href="#local">Prepare the project</a></li><li><a href="#configure">Configure your own namespace</a></li><li><a href="#login">Sign players in as guests</a></li><li><a href="#collection">Read the collection and grant the starter</a></li><li><a href="#earn">Turn a completed trip into an egg</a></li><li><a href="#hatch">Hatch the egg and reveal the pet</a></li><li><a href="#hosting">Host the game and its proxy</a></li><li><a href="#recover">Advanced: handle interrupted requests</a></li><li><a href="#production">Take it to production</a></li><li><a href="#files">Explore the implementation</a></li></ol></nav></details></aside><main id="tutorial"><div class="badge">HATCH A PET · AGS TUTORIAL</div>
+<h1>Build an Egg-Hatching Game with AccelByte Gaming Services</h1>
+<p class="lead">Guest login, earned rewards, weighted loot boxes, and a persistent pet collection, all using standard AGS services and no game server.</p>
+<p>This tutorial explains how Hatch a Pet connects that loop to AccelByte Gaming Services (AGS). The browser runs the game and shows the result. AGS grants eggs according to the reported trip statistics, selects the pet that hatches, and records what the player owns. In this sample, the browser reports trip completion; AGS does not independently validate the gameplay.</p>
+<div class="links"><a class="button" href="https://accelbyte.github.io/sa-hatch-a-pet/">Play the demo</a> <a class="button secondary" href="https://github.com/AccelByte/sa-hatch-a-pet">Get the code on GitHub</a> <a class="button secondary" href="https://prod.gamingservices.accelbyte.io/auth/register?utm_source=github&amp;utm_medium=sa-content">Create an AGS account</a></div>
+<p>By the end, you will know how to:</p>
+<ul><li>Set up pets and eggs in the AGS catalog, with each egg as a loot box that rolls one weighted pet.</li><li>Use a statistic and a reward rule so that AGS grants an egg when a player completes a trip.</li><li>Hatch an egg by consuming it, and confirm the result before showing it.</li><li>Recover from lost responses using saved requests and ownership checks.</li></ul>
+
+
+<h2 id="start">1. Before you start</h2>
+<p>The sample runs against your own AGS namespace: you create the catalog, statistics and rewards, and the game reads and writes them. To see the finished loop first, <a href="https://accelbyte.github.io/sa-hatch-a-pet/">play the hosted demo</a>. It needs no setup.</p>
+<table><tr><th>What you need</th><th>Details</th></tr>
+<tr><td>An AGS account and game namespace</td><td><strong>Free to sign up.</strong> See <em>Get an AGS namespace</em> below.</td></tr>
+<tr><td>Tools</td><td>Node.js 22.12 or newer, pnpm 11, and the repository</td></tr>
+<tr><td>Time</td><td>About 45–60 minutes by hand, less with the setup manifest and a coding agent (section 6.3)</td></tr></table>
+<p><strong>Get the code:</strong></p>
+<pre><code>git clone https://github.com/AccelByte/sa-hatch-a-pet.git
+cd sa-hatch-a-pet</code></pre>
+<p><strong>Get an AGS namespace:</strong> <a href="https://prod.gamingservices.accelbyte.io/auth/register?utm_source=github&amp;utm_medium=sa-content">sign up for a free AccelByte account</a>, then create a game namespace from the Admin Portal. For this tutorial, choose <strong>Public Cloud with the Online package</strong>, which includes Foundations and Store &amp; Catalog. You can get started for free.</p>
+<p><strong>Let an AI agent do the setup:</strong> once you have a namespace, the <a href="https://github.com/AccelByte/ai-plugins">AccelByte AI plugin</a> gives coding agents such as Claude Code, Codex and Cursor access to AGS. With it, your agent can create every resource this sample needs and write the IDs into the config for you. Section 6.3 shows how.</p>
+<p>The game needs a namespace where you can manage IAM, the store, statistics and rewards. The IDs already in the repository belong to the hosted demo's namespace, which you can't administer, so you replace them with your own in section 6.8.</p>
+
+<h2 id="how">2. How egg hatching works</h2>
+<p>The player wins a goblin round, searches the meadow, and finds an egg. Hatching the egg reveals a pet. The game never decides which pet hatches or whether an egg was granted. AGS does both:</p>
+<ol class="flow"><li><b>Earn</b>The game raises a trip statistic</li><li><b>Grant</b>A reward rule grants one egg</li><li><b>Own</b>The egg appears in the player's entitlements</li><li><b>Hatch</b>Consuming the egg rolls its loot box</li><li><b>Reveal</b>The rolled pet is confirmed, then shown</li></ol>
+<h3>Why the game can't just grant the egg itself</h3>
+<p>The browser signs in with a <em>player</em> token. A player token can read and update that player's own data, but it cannot call admin endpoints such as item fulfillment. That's a good thing: otherwise anyone could grant themselves a Dragon from the browser console.</p>
+<p>So the game reports something that happened (a trip was completed), and AGS turns that into a grant through rules you configure. The same pattern gives every player their starter Dog. Once you understand this, the rest of the tutorial follows from it.</p>
+<h3>AGS terms used in this tutorial</h3>
+<table><tr><th>Term</th><th>Meaning here</th></tr>
+<tr><td>Namespace</td><td>Your game's isolated space in AGS. Players, items, statistics and rewards all belong to one namespace.</td></tr>
+<tr><td>Item</td><td>A catalog definition, such as "Cat" or "Common Egg". Every player shares the same item.</td></tr>
+<tr><td>Entitlement</td><td>A record that one player owns an item. For stackable items, its <code>useCount</code> is how many the player owns.</td></tr>
+<tr><td>Draft and published store</td><td>You edit the draft store. Players only see what you publish. An edit has no effect until you publish.</td></tr>
+<tr><td>Loot box</td><td>An item type that, when consumed, rolls a weighted reward table and grants the result.</td></tr>
+<tr><td>Statistic</td><td>A per-player number. Updating it publishes a <code>statItemUpdated</code> event.</td></tr>
+<tr><td>Reward</td><td>A rule that listens for an event, checks a condition, and grants items.</td></tr>
+<tr><td>Public IAM client</td><td>An app identity with no secret, suitable for code that runs in a browser.</td></tr></table>
+
+<h2 id="rules">3. Define the game rules</h2>
+<p>Start with what the player does before choosing a service:</p>
+<ul><li>Every player receives a starter Dog. It is separate from the egg reward pools.</li><li>A Normal round requires 15 hits out of 25 goblins. Hard requires 18 out of 28. Rounds last up to 30 seconds and end early when the player passes.</li><li>A passed round unlocks one meadow trip. The egg is hidden in one of three spots, so finding it takes one to three searches.</li><li>A completed Normal trip earns a Common Egg. A completed Hard trip earns a Rare Egg. Hard unlocks after the first Normal win.</li><li>One egg produces one pet. Duplicate pets increase the owned count.</li><li>The player can select an owned pet as their companion. Higher-tier pets have larger paws in the target round.</li></ul>
+<p>The hiding spot only changes how long the search takes. The pet is chosen later, by AGS, when the egg is consumed.</p>
+<table><tr><th>Egg</th><th>Pet</th><th>Configured weight</th><th>Chance within that egg</th></tr><tr><td>Common</td><td>Cat</td><td>40</td><td>50%</td></tr><tr><td>Common</td><td>Giraffe</td><td>25</td><td>31.25%</td></tr><tr><td>Common</td><td>Elephant</td><td>15</td><td>18.75%</td></tr><tr><td>Rare</td><td>Whale</td><td>10</td><td>50%</td></tr><tr><td>Rare</td><td>Lion</td><td>7</td><td>35%</td></tr><tr><td>Rare</td><td>Dragon</td><td>3</td><td>15%</td></tr></table>
+<p>A pet's chance is its weight divided by the total weight of its egg. Common totals 80 and Rare totals 20, so a weight of 10 in the Rare pool means 50%, not 10%. To change the odds, change the weights: raising Dragon from 3 to 5 makes the Rare total 22, so Dragon becomes 5 ÷ 22 ≈ 22.7%.</p>
+<p>The interface uses "Mystery Egg" artwork for the Common Egg. Its SKU is <code>hap-mystery-egg</code>.</p>
+<figure><img src="assets/tutorial/hatch-a-pet-egg-guide.gif" alt="The two egg pools and the six hatchable pets"><figcaption>The two egg pools. Dog is granted separately as the starter companion.</figcaption></figure>
+
+<h2 id="services">4. Choose the AGS services</h2>
+<table><tr><th>Responsibility</th><th>AGS service</th><th>What the sample uses</th></tr><tr><td>Identify a returning guest</td><td>IAM</td><td>Device login through a Public client</td></tr><tr><td>Record a completed trip</td><td>Statistics</td><td>Separate Common and Rare trip counters</td></tr><tr><td>Award an egg or the starter Dog</td><td>Rewards</td><td>Conditions on statistic-update events</td></tr><tr><td>Define eggs and pet pools</td><td>Store &amp; Catalog</td><td>Published loot-box items with per-pet weights</td></tr><tr><td>Track ownership and hatch eggs</td><td>Entitlements</td><td>Owned item counts and egg consumption</td></tr></table>
+<figure><img src="assets/tutorial/ags-loop.gif" alt="Animated trip-to-pet flow with Statistics, Rewards and catalog screenshots"><figcaption>Follow a completed trip through the configured services and back to the reveal.</figcaption></figure>
+<table><tr><th>State</th><th>Where it lives</th><th>Who changes it</th></tr><tr><td>Round, search progress, selected companion</td><td>Browser memory and local storage</td><td>The game client</td></tr><tr><td>Guest identity</td><td>AGS account; device identifier stored in the browser</td><td>IAM identifies the player at login</td></tr><tr><td>Completed-trip counters</td><td>AGS Statistics</td><td>The signed-in player in this sample</td></tr><tr><td>Owned eggs and pets</td><td>AGS Entitlements</td><td>Reward grants and loot-box consumption</td></tr><tr><td>Pet selection and weights</td><td>Published AGS catalog</td><td>Configured by you; evaluated by AGS</td></tr></table>
+<h3>Where this approach stops</h3><p>AGS controls which pet hatches, but the browser reports that a trip was completed. A modified client could report trips without playing. That's fine for learning the loop, but not for a released economy. <a href="#production">Section 14</a> shows how to move that one step to trusted server logic.</p>
+
+<h2 id="local">5. Prepare the project</h2>
+<p>From the repository you cloned in section 1:</p>
+<pre><code>pnpm install
+cp .env.example .env.local</code></pre>
+<p><code>.env.local</code> starts with placeholders. You fill in your namespace's values in section 6.8, and then run the game.</p>
+<p>This is a live-service sample, not an offline mock. Login, the collection, and egg rewards all need your AGS namespace to be set up and reachable, so the game won't start until section 6 is done.</p>
+<p>The round rules live in <code>src/game/target-round.ts</code>, separate from the UI. The online operations live in <code>src/services/</code>. You can change the egg artwork or reveal animation without touching the reward configuration.</p>
+
+<h2 id="configure">6. Configure your own namespace</h2>
+<p>Keep three values ready. All three are public and safe to put in the browser:</p>
+<ul><li>The <strong>game API base URL</strong>, such as <code>https://&lt;studio&gt;-&lt;game&gt;.prod.gamingservices.accelbyte.io</code>. This is the game host, not the Admin Portal URL.</li><li>The <strong>namespace ID</strong>.</li><li>The <strong>Public IAM client ID</strong> (section 6.1).</li></ul>
+<p>Sections 6.1 and 6.2 are always done in the Admin Portal. For everything after that, you can follow section 6.3 to automate it, or do it by hand with sections 6.4–6.8. The settings below come from the repository's <code>ags/setup.json</code>. Portal labels may differ slightly between environments.</p>
+<h3>6.1 Create a Public IAM client</h3>
+<p>Open the IAM client area of your game namespace and create a browser game client. A new namespace's Default Game Client also works if it is Public.</p>
+<table><tr><th>Setting</th><th>Value</th></tr><tr><td>Client type</td><td>Public; no client secret</td></tr><tr><td>Client permissions</td><td>None beyond the defaults. The game only uses player tokens.</td></tr><tr><td>Client ID</td><td>Save it for <code>.env.local</code></td></tr></table>
+<p>Never put operator credentials or a confidential client secret into the browser.</p>
+<h3>6.2 Activate Device ID login</h3>
+<p>In the namespace's login methods, add the <strong>Device</strong> platform and make it active. The sample uses redirect URI <code>http://127.0.0.1</code>. A Public client alone is not enough: Device login must also be active.</p>
+<p><strong>Check:</strong> if login returns <code>unauthorized_client</code> or "platform client not found," check the namespace, the Public client, and the Device login setting together.</p>
+<h3>6.3 Optional: create everything else automatically</h3>
+<p><code>ags/setup.json</code> lists every resource the game needs, in order, with exact settings. It also says which ID each step returns and which config file it goes into. <code>AGENTS.md</code> explains how a coding agent such as Claude Code should apply it.</p>
+<p>To use it, the agent needs operator access to your namespace. The easiest way to give it that is the <a href="https://github.com/AccelByte/ai-plugins">AccelByte AI plugin</a>, which adds AGS skills and the AGS API MCP server to your coding agent. It works with Claude Code, Claude Desktop, Codex, Cursor, Kiro, OpenCode, and other agents that support Agent Skills.</p>
+<pre><code># Claude Code
+/plugin marketplace add AccelByte/ai-plugins
+/plugin install accelbyte-ai-plugins@accelbyte
+
+# Most other agents
+npx skills add AccelByte/ai-plugins</code></pre>
+<p>See the plugin's README for Cursor, Kiro, OpenCode, and Claude Desktop, and for how to connect it to your namespace. Then open this repository in your agent and send:</p>
+<pre><code>Set up Hatch a Pet in my AGS environment.
+Follow AGENTS.md and ags/setup.json.
+Base URL: https://&lt;studio&gt;-&lt;game&gt;.prod.gamingservices.accelbyte.io
+Namespace: &lt;game namespace&gt;
+Public IAM client ID: &lt;public client ID&gt;
+
+The Public client has no secret and Device ID login is active.
+Inspect existing resources and show me the plan before admin writes.</code></pre>
+<p>The agent checks what already exists and reuses matching resources. After you approve its plan, it creates the currency, store, and pet and egg items. It publishes and reads back the catalog before creating statistics and rewards, then writes the new IDs into the config files and runs the verification steps. Any checks it could not run must be reported. Skip to <a href="#login">section 7</a> when it reports success.</p>
+<p>If you don't use a coding agent, follow the manifest's steps yourself in the Admin Portal, as described below.</p>
+<h3>6.4 Create the catalog and pet items</h3>
+<p>AGS requires regional price data even for items that are never sold. Create a virtual currency <code>HAP</code> with zero decimal places to hold that zero price. The game never uses it for purchases.</p>
+<p>Create a draft store with English (<code>en</code>) and United States (<code>US</code>) as its default and supported language and region. Then add the pet items:</p>
+<table><tr><th>Items</th><th>Type</th><th>Entitlement settings</th></tr><tr><td>Cat, Giraffe, Elephant, Whale, Lion, Dragon</td><td><code>INGAMEITEM</code></td><td><code>CONSUMABLE</code>, stackable, <code>useCount: 1</code></td></tr><tr><td>Dog</td><td><code>INGAMEITEM</code></td><td><code>DURABLE</code>, not stackable</td></tr></table>
+<p>Use SKUs <code>hap-pet-cat</code>, <code>hap-pet-giraffe</code>, <code>hap-pet-elephant</code>, <code>hap-pet-whale</code>, <code>hap-pet-lion</code>, <code>hap-pet-dragon</code>, and <code>hap-pet-dog</code>. Set every item active, not listable, not purchasable, and not sellable, so players can only get them as rewards. Set both maximum-count fields to <code>-1</code> and add US region data with price 0 in HAP.</p>
+<div class="note"><strong>Sample shortcut: pets are consumables.</strong> The six hatchable pets are stackable consumables so one entitlement's <code>useCount</code> can show duplicates. The game never consumes them. But consumable items <em>can</em> be consumed through the API, so don't copy this into a game where pets must be permanent. Use durable items or a separate discovery record instead. See <a href="#production">section 13</a>.</div>
+<h3>6.5 Configure the two eggs as loot boxes</h3>
+<table><tr><th>Item</th><th>SKU</th><th>Pool</th></tr><tr><td>Common Egg</td><td><code>hap-mystery-egg</code></td><td>Cat 40; Giraffe 25; Elephant 15</td></tr><tr><td>Rare Egg</td><td><code>hap-rare-egg</code></td><td>Whale 10; Lion 7; Dragon 3</td></tr></table>
+<p>Both eggs use item type <code>LOOTBOX</code>, consumable entitlements, stacking, and one use, with the same hidden, non-purchasable settings as the pets. Set the roll function to <code>DEFAULT</code> and the reward count to <code>1</code>, so one egg grants exactly one pet.</p>
+<p>Give each pet its own <code>REWARD</code> entry with its weight. Don't group the pets into one <code>PROBABILITY_GROUP</code>: a group gets a single weight and then picks evenly inside it, so the per-pet weights would be lost.</p>
+<pre><code>"lootBoxConfig": {
+  "rollFunction": "DEFAULT",
+  "rewardCount": 1,
+  "rewards": [
+    { "name": "cat",      "type": "REWARD", "weight": 40, "lootBoxItems": [{ "itemId": "&lt;cat item ID&gt;",      "itemSku": "hap-pet-cat",      "itemType": "INGAMEITEM", "count": 1 }] },
+    { "name": "giraffe",  "type": "REWARD", "weight": 25, "lootBoxItems": [{ "itemId": "&lt;giraffe item ID&gt;",  "itemSku": "hap-pet-giraffe",  "itemType": "INGAMEITEM", "count": 1 }] },
+    { "name": "elephant", "type": "REWARD", "weight": 15, "lootBoxItems": [{ "itemId": "&lt;elephant item ID&gt;", "itemSku": "hap-pet-elephant", "itemType": "INGAMEITEM", "count": 1 }] }
+  ]
+}</code></pre>
+<p>The Rare Egg uses the same shape with Whale 10, Lion 7, and Dragon 3.</p>
+<figure><img src="assets/tutorial/ags-egg-catalog.png" alt="Common and Rare Egg items configured as active loot boxes"><figcaption>The item list shows both eggs as Loot Boxes. Open each item to check its pool; the list doesn't show the weights.</figcaption></figure>
+<p><strong>Publish the store now.</strong> Players only see the published catalog. Read back the published items and note the published store ID. Check that each egg has exactly its three pets, the right weights, and a reward count of 1.</p>
+<h3>6.6 Create the statistics</h3>
+<p>Each statistic is a per-player counter. When it goes up, AGS publishes a <code>statItemUpdated</code> event, which the rewards in the next step listen for. In <strong>Statistics → Configurations</strong>, create:</p>
+<table><tr><th>Stat code</th><th>Raised when</th></tr><tr><td><code>hap-completed-trips</code></td><td>The player finds the egg after winning a Normal round</td></tr><tr><td><code>hap-hard-trips</code></td><td>The player finds the egg after winning a Hard round</td></tr><tr><td><code>hap-starter-dog</code></td><td>The game requests the starter Dog</td></tr></table>
+<p>All three use these settings:</p>
+<pre><code>{
+  "minimum": 0,
+  "maximum": 9007199254740991,
+  "defaultValue": 0,
+  "incrementOnly": true,
+  "setAsGlobal": false,
+  "setBy": "CLIENT",       // lets the game client update it in this sample (see section 13)
+  "isPublic": false,
+  "ignoreAdditionalDataOnValueRejected": true,
+  "visibility": "SHOWALL"
+}</code></pre>
+<p><code>incrementOnly</code> means the stored value can never go down. The game still updates it with the <code>MAX</code> strategy explained in section 9.</p>
+<figure><img src="assets/tutorial/ags-statistics.png" alt="The Common and Rare trip statistic configurations"><figcaption>The two trip counters. Create the starter-Dog statistic as well, even though it isn't shown here.</figcaption></figure>
+<h3>6.7 Create the rewards</h3>
+<p>A reward turns a statistic event into an item grant inside AGS. In <strong>Rewards</strong>, create one reward for each row:</p>
+<table><tr><th>Reward code</th><th>Trigger stat</th><th>Grant</th><th>Max awarded per user</th></tr><tr><td><code>hap-trip-egg</code></td><td><code>hap-completed-trips</code></td><td>Common Egg × 1</td><td>2147483647</td></tr><tr><td><code>hap-hard-trip-egg</code></td><td><code>hap-hard-trips</code></td><td>Rare Egg × 1</td><td>2147483647</td></tr><tr><td><code>hap-starter-dog</code></td><td><code>hap-starter-dog</code></td><td>Dog × 1</td><td><strong>1</strong></td></tr></table>
+<p>The full Common Egg reward looks like this:</p>
+<pre><code>{
+  "rewardCode": "hap-trip-egg",
+  "eventTopic": "statistic",
+  "rewardConditions": [{
+    "conditionName": "completed-trip",
+    "eventName": "statItemUpdated",
+    "condition": "$.[?(@.statCode == \"hap-completed-trips\" &amp;&amp; @.inc &gt; 0)]",
+    "rewardItems": [{ "identityType": "ITEM_ID", "itemId": "&lt;Common Egg item ID&gt;", "quantity": 1 }]
+  }],
+  "maxAwarded": 2147483647,
+  "maxAwardedPerUser": 2147483647
+}</code></pre>
+<p>The <code>condition</code> is a JSONPath filter on the event payload. It matches only when this statistic went <em>up</em> (<code>inc &gt; 0</code>), not on every update. See <a href="https://docs.accelbyte.io/gaming-services/modules/online/rewards/integrating-reward-with-the-supported-events/">Rewards event integration</a> for JSONPath condition examples, and the <a href="https://docs.accelbyte.io/gaming-services/knowledge-base/api-events/social-statistic/#statitemupdated">statItemUpdated event schema</a> for payload fields including <code>statCode</code>, <code>latestValue</code>, and <code>inc</code>.</p>
+<p>For the other two rewards, change the stat code and the granted item. Set the caps explicitly rather than relying on defaults.</p>
+<figure><img src="assets/tutorial/ags-rewards.png" alt="Egg reward configurations using the statistic event topic"><figcaption>The egg rewards share the statistic topic. Each one's condition is set inside the reward.</figcaption></figure>
+<p><strong>Keep the starter Dog's per-user cap at 1.</strong> That cap is what makes sure no player ever gets a second Dog. Note all three reward IDs.</p>
+<h3>6.8 Point the game at your namespace</h3>
+<p>The repository ships with the hosted demo's namespace and IDs in <code>src/config/</code>. Replace all of them with the values from your namespace:</p>
+<table><tr><th>File</th><th>What changes</th></tr><tr><td><code>.env.local</code></td><td>Base URL, namespace and Public client ID</td></tr><tr><td><code>src/config/catalog.json</code></td><td>Namespace, draft and published store IDs, and each pet and egg item ID. Keep currency HAP.</td></tr><tr><td><code>src/config/egg-awards.json</code></td><td>Namespace and the Common and Rare egg reward IDs</td></tr><tr><td><code>src/config/starter-dog.json</code></td><td>Namespace, the Dog item ID, and the starter reward ID</td></tr></table>
+<pre><code># .env.local — public values only
+VITE_AGS_BASE_URL=https://&lt;studio&gt;-&lt;game&gt;.prod.gamingservices.accelbyte.io
+VITE_AGS_NAMESPACE=&lt;game namespace&gt;
+VITE_AGS_CLIENT_ID=&lt;public IAM client ID&gt;</code></pre>
+<p>Item and reward IDs are not secrets, but every <code>VITE_*</code> value ends up in the browser bundle, so never put a client secret or operator token there. Keep SKUs, stat codes, reward codes and weights the same as in the manifest.</p>
+<p>Now run the game:</p>
+<pre><code>pnpm dev</code></pre>
+<p>Open the URL Vite prints, normally <code>http://localhost:5173</code>, and play the full loop: sign in as a guest, get the Dog, win a round, find an egg, and hatch it. Restart <code>pnpm dev</code> whenever you edit <code>.env.local</code>.</p>
+
+<h2 id="login">7. Sign players in as guests</h2>
+<p>To keep things simple, Hatch a Pet uses Device ID login: the player becomes a headless guest with no sign-up form. On first visit the game creates a random ID with <code>crypto.randomUUID()</code> and saves it in <code>localStorage</code>. Returning visits reuse it, so the same browser signs in as the same player.</p>
+<pre><code>// src/services/ags.ts (simplified)
+const form = new URLSearchParams({
+  client_id: config.clientId,
+  device_id: deviceId,
+  createHeadless: 'true',   // create the player on first login
+  skipSetCookie: 'true',
+});
+const response = await fetch(`${config.apiUrl}/iam/v4/oauth/platforms/device/token`, {
+  method: 'POST',
+  headers: {
+    Authorization: `Basic ${btoa(`${config.clientId}:`)}`,  // Public client: empty secret
+    'Content-Type': 'application/x-www-form-urlencoded',
+    Accept: 'application/json',
+  },
+  body: form,
+  signal: AbortSignal.timeout(10_000),
+});</code></pre>
+<ul><li>Send the form URL-encoded. Multipart form data is rejected with HTTP 415.</li><li>Keep the access token in memory only. When it expires, a call returns 401: log in again with the same device ID.</li><li>Never replace the device ID after a failure. A new ID gives the player a new, empty account.</li></ul>
+<p>Clearing site data, switching browser profiles, or using a private window loses the device ID. The guest's items still exist in AGS, but the player can't reach them anymore. The demo says this on its welcome screen. A real game would use platform or account login instead; the rest of this tutorial works the same with any player token.</p>
+
+<h2 id="collection">8. Read the collection and grant the starter</h2>
+<p>Before showing any egg or pet, read the player's entitlements. Every later step uses this read to confirm what AGS actually granted.</p>
+<pre><code>GET /platform/public/namespaces/{namespace}/users/{userId}/entitlements?limit=100&amp;offset=0
+Authorization: Bearer &lt;player access token&gt;</code></pre>
+<p>Follow pagination to the last page. When a response includes <code>paging.next</code>, read only its offset and build the next request yourself, so the player's token is never sent to a URL the server supplied. Then, for each entitlement whose item ID is in your catalog:</p>
+<ul><li>Check that its namespace and user ID match the signed-in player.</li><li>Skip it if its status isn't <code>ACTIVE</code>.</li><li>Add its <code>useCount</code> to that pet's or egg's count.</li></ul>
+<p>Keep the entitlement ID as well as the item ID. The item ID says what kind of thing it is; the entitlement ID identifies this player's copy, and hatching needs it.</p>
+<h3>The starter Dog</h3>
+<p>If the player has no Dog, the game raises its <code>hap-starter-dog</code> statistic. The reward from section 6.7 grants the Dog, and the game reads the collection again to confirm it. Because that reward is capped at one per player, asking twice can never grant a second Dog.</p>
+
+<h2 id="earn">9. Turn a completed trip into an egg</h2>
+<p>A won round unlocks a meadow trip. The game only contacts AGS once the player finds the hidden egg. A lost round or an empty hiding spot changes nothing in AGS.</p>
+<p>The game picks <code>hap-completed-trips</code> for a Normal trip or <code>hap-hard-trips</code> for a Hard one, and then:</p>
+<ol><li>reads the counter's current value N, creating the counter if it doesn't exist yet;</li><li>saves a pending trip locally with target N + 1, before writing anything;</li><li>sends one <code>MAX</code> update to N + 1;</li><li>polls the counter and the collection (after 0, 0.5, 1, 2 and 4 seconds) until an egg is owned.</li></ol>
+<pre><code># Read the current value (an empty list means it doesn't exist yet)
+GET  /social/v1/public/namespaces/{namespace}/users/me/statitems?statCodes=hap-completed-trips
+
+# Create it at its default value (409 means another tab already created it)
+POST /social/v1/public/namespaces/{namespace}/users/{userId}/stats/hap-completed-trips/statitems
+
+# Raise it to the saved target; the update event triggers the reward
+PUT  /social/v2/public/namespaces/{namespace}/users/{userId}/stats/hap-completed-trips/statitems/value
+{ "updateStrategy": "MAX", "value": &lt;saved target N + 1&gt;, "additionalData": { "tripId": "&lt;saved trip UUID&gt;" } }</code></pre>
+<h3>Why MAX and not increment?</h3>
+<p>Suppose the network drops the response and the game isn't sure the update landed. With an increment, sending it again could raise the counter twice and award two eggs. With <code>MAX</code> to a fixed target, sending N + 1 twice still leaves the value at N + 1, so the reward fires once at most.</p>
+<p>That protects one browser retrying its own write. It doesn't coordinate several devices, and this sample still doesn't resend automatically; it checks by reading instead (see <a href="#recover">section 12</a>).</p>
+<p>Show a "pending" state until the egg appears in the collection. Rewards are processed asynchronously, so a successful statistic update doesn't mean the egg is there yet.</p>
+
+<h2 id="hatch">10. Hatch the egg and reveal the pet</h2>
+<p>When the player taps Hatch, the game reads the collection, picks the egg's entitlement, and saves a request ID together with a snapshot of the collection. Then it consumes one use of the egg:</p>
+<pre><code>PUT /platform/public/namespaces/{namespace}/users/{userId}/entitlements/{eggEntitlementId}/decrement
+Authorization: Bearer &lt;player access token&gt;
+Content-Type: application/json
+
+{ "requestId": "&lt;saved UUID&gt;", "useCount": 1 }</code></pre>
+<p>AGS spends one egg, rolls its loot box, and grants one pet. A fresh request returns the result:</p>
+<pre><code>{
+  "requestId": "&lt;same saved UUID&gt;",
+  "replayed": false,
+  "rewards": [{ "itemId": "&lt;pet item ID&gt;", "itemSku": "hap-pet-giraffe", "count": 1 }]
+}</code></pre>
+<ul><li><code>requestId</code> is an idempotency key. Sending the same ID again returns <code>replayed: true</code> and doesn't spend another egg. At the time of writing, replays are recognized for 24 hours.</li><li>A replayed response doesn't include <code>rewards</code>, so it can't tell you which pet was rolled. Section 13 covers that case.</li><li>Generate the request ID once and reuse it. A new ID is a new hatch and could spend a second egg.</li></ul>
+<h3>Confirm before the reveal</h3>
+<p>Check that the response matches the saved request ID, names a known pet, and grants exactly one. Then read the collection again. Only a pet the player is confirmed to own becomes the reveal.</p>
+<p>The shell crack, confetti, and pet animation just present that confirmed result; they never roll again. So you can change the reveal's timing, art, or sound freely. To change which pets can hatch or their odds, edit and publish the catalog. A duplicate is still a valid hatch: its count goes up.</p>
+
+<h2 id="hosting">11. Host the game and its proxy</h2>
+<p>AGS only returns browser CORS headers to origins on its allowlist, and on Public Cloud you can't add your own domain to it. A page on your domain can't call AGS directly, so the game calls AGS through a same-origin path, <code>/ags-api/…</code>, and something on that origin forwards the request. (The hosted demo is the exception: its origin is on the allowlist, so it calls AGS directly.)</p>
+<ul><li><strong>In development</strong>, Vite's dev server forwards <code>/ags-api</code> to your AGS host.</li><li><strong>In production</strong>, <code>pnpm build</code> creates the browser files in <code>dist/client</code> and a small edge Worker in <code>dist/server/index.js</code>. The Worker serves the page and forwards only the player endpoints the game uses.</li></ul>
+<p>The proxy is deliberately narrow. It forwards only the <code>Authorization</code> and <code>Content-Type</code> headers, never cookies. It only allows specific paths and methods, rejects redirects, and times out slow requests. AGS still checks the player's token on every call, and the proxy never decides whether a round was won.</p>
+<h3>Hosting options</h3>
+<table><tr><th>Option</th><th>How</th></tr>
+<tr><td>Same origin (simplest)</td><td>Deploy the Worker from <code>dist/server</code>. It serves both the page and <code>/ags-api</code>.</td></tr>
+<tr><td>Static host plus separate proxy</td><td>Host <code>dist/client</code> on a static host such as GitHub Pages, which can't run the Worker. Deploy the Worker elsewhere, then build the static site with <code>VITE_AGS_API_URL</code> set to the Worker's <code>/ags-api</code> URL. Build the Worker with <code>PROXY_ALLOWED_ORIGINS</code> set to your exact frontend origin, such as <code>https://&lt;user&gt;.github.io</code>. The proxy then answers <code>OPTIONS</code> preflights and includes CORS headers for that origin, including on error responses.</td></tr></table>
+
+<p><code>pnpm preview</code> previews the static build only. It doesn't run the production proxy.</p>
+
+<h2 id="recover">12. Advanced: handle interrupted requests</h2>
+<p>You can skip this section on a first read. It explains the safeguards the sample uses to avoid duplicate grants and consumption after a lost response. These safeguards do not guarantee exactly-once behavior across multiple devices or unrelated grants.</p>
+<p>Before each write, the game saves a pending record, so it can resume after a reload. A <a href="https://developer.mozilla.org/docs/Web/API/Web_Locks_API">Web Lock</a> for each player stops two tabs in the same browser from running the same operation at once. It doesn't coordinate separate browsers or devices.</p>
+<table><tr><th>What happened</th><th>What the game does</th></tr><tr><td>Statistic update response lost</td><td>Keeps the pending trip and checks by reading the counter and collection. It never sends another write automatically.</td></tr><tr><td>Egg not granted yet when polling ends</td><td>Shows "pending" and offers to check again. It doesn't start a new trip for the same egg.</td></tr><tr><td>Hatch response lost, or response was a replay</td><td>Compares the collection with the saved snapshot. If the egg count fell by one and exactly one pet rose by one, that pet is the result.</td></tr><tr><td>Hatch result can't be determined</td><td>Leaves the hatch unresolved and lets the player move on. It never consumes, grants, or rerolls to fix it.</td></tr><tr><td>A read returns 401</td><td>Logs in again with the same device ID, checks the user ID hasn't changed, then retries the read.</td></tr></table>
+<p>The snapshot comparison works here only because pets come solely from hatching, hatches are run one at a time, and a guest lives in one browser. If trades, purchases, gifts, or other devices can change the same collection, you need a stronger way to match a request to its result.</p>
+
+<h2 id="production">13. Take it to production</h2>
+<p>Everything runs from the browser here so it's easy to try. For a live game, change these things:</p>
+<table><tr><th>Area</th><th>In this sample</th><th>For a released game</th></tr>
+<tr><td>Earning eggs</td><td>The game client raises its own trip statistics.</td><td>Set the statistics to be updated by a server, and have trusted logic confirm a trip before updating them. The reward, loot box, and hatch stay the same.</td></tr>
+<tr><td>Player identity</td><td>A Device ID guest tied to one browser.</td><td>Use platform or account login, or let guests link an account, so players can recover progress and play across devices.</td></tr>
+<tr><td>Pet ownership</td><td>Hatchable pets are stackable consumables.</td><td>If pets must never be removed, use durable items or keep a separate discovery record.</td></tr>
+<tr><td>Recovery</td><td>Local locks and collection snapshots.</td><td>Handle multiple devices, and grants from other sources, explicitly.</td></tr>
+<tr><td>Odds</td><td>Two fixed weighted pools.</td><td>Publish catalog changes deliberately, and make sure the odds you show players match the published weights. Many storefronts require odds to be disclosed.</td></tr></table>
+
+<p>Some protections are already in place: players can only read and change their own statistics and entitlements, player tokens can't call admin endpoints such as item fulfillment, and the Public client has no secret to leak.</p>
+<h3>Using a game engine instead of the web</h3>
+<p>The catalog, statistic, and reward configuration also supports Unity and Unreal clients. Replace the browser REST calls with the corresponding client SDK operations below. Native builds are not subject to browser CORS enforcement; WebGL and other browser builds still are.</p><table><tr><th>Operation in this tutorial</th><th>Unity client SDK</th><th>Unreal client SDK</th></tr><tr><td>Device login (IAM v4)</td><td><a href="https://github.com/AccelByte/accelbyte-unity-sdk/blob/22221d365d7ea6ceeebc5bcfc1f6da23ce9dfe5d/Runtime/Api/UserLoginV4.cs"><code>User.LoginWithDeviceIdV4</code></a></td><td><a href="https://github.com/AccelByte/accelbyte-unreal-sdk-plugin/blob/40397aecb837a3e1b0f62510386c5ed0c776b245/Source/AccelByteUe4Sdk/Public/Api/AccelByteUserApi.h"><code>User::LoginWithDeviceIdV4</code></a></td></tr><tr><td>Read entitlements</td><td><a href="https://github.com/AccelByte/accelbyte-unity-sdk/blob/22221d365d7ea6ceeebc5bcfc1f6da23ce9dfe5d/Runtime/Api/Entitlement.cs"><code>Entitlement.QueryUserEntitlements</code></a></td><td><a href="https://github.com/AccelByte/accelbyte-unreal-sdk-plugin/blob/40397aecb837a3e1b0f62510386c5ed0c776b245/Source/AccelByteUe4Sdk/Public/Api/AccelByteEntitlementApi.h"><code>Entitlement::QueryUserEntitlements</code></a></td></tr><tr><td>Update a statistic</td><td><a href="https://github.com/AccelByte/accelbyte-unity-sdk/blob/22221d365d7ea6ceeebc5bcfc1f6da23ce9dfe5d/Runtime/Api/Statistic.cs"><code>Statistic.UpdateUserStatItemsValue</code></a></td><td><a href="https://github.com/AccelByte/accelbyte-unreal-sdk-plugin/blob/40397aecb837a3e1b0f62510386c5ed0c776b245/Source/AccelByteUe4Sdk/Public/Api/AccelByteStatisticApi.h"><code>Statistic::UpdateUserStatItemsValue</code></a></td></tr><tr><td>Consume an egg entitlement</td><td><a href="https://github.com/AccelByte/accelbyte-unity-sdk/blob/22221d365d7ea6ceeebc5bcfc1f6da23ce9dfe5d/Runtime/Api/Entitlement.cs"><code>Entitlement.ConsumeUserEntitlement</code></a></td><td><a href="https://github.com/AccelByte/accelbyte-unreal-sdk-plugin/blob/40397aecb837a3e1b0f62510386c5ed0c776b245/Source/AccelByteUe4Sdk/Public/Api/AccelByteEntitlementApi.h"><code>Entitlement::ConsumeUserEntitlement</code></a></td></tr></table><p><strong>Note:</strong> Double-check these method names against the current AccelByte SDK and documentation, as they may be outdated.</p><p>Preserve the sample's behavior when porting: handle any IAM v4 login queue, read every entitlement page, use <code>MAX</code> with the saved target value and trip metadata, and consume one egg with the same saved request ID for that logical hatch. Both consumption declarations expose a request-ID argument. Check the selected SDK response models and reconcile the collection before revealing a pet; method names alone do not establish identical response or retry behavior.</p>
+<p>To plan an adaptation with a coding agent:</p>
+<pre><code>Read the Hatch a Pet sample, especially ags/setup.json and src/services/.
+Plan how my game can use IAM guest login, Statistics-triggered Rewards,
+loot-box items, and Entitlements for a collect-and-reveal loop.
+Identify what the client may report, what needs trusted validation,
+and how interrupted grants and consumption will be recovered.
+Show the plan before changing code or creating AGS resources.</code></pre>
+
+<h2 id="files">14. Explore the implementation</h2>
+<table><tr><th>File</th><th>What to look for</th></tr><tr><td><code>ags/setup.json</code></td><td>Every AGS resource to create, in order, and where each ID goes</td></tr><tr><td><code>AGENTS.md</code></td><td>Rules a coding agent follows when applying the manifest</td></tr><tr><td><code>src/services/ags.ts</code></td><td>Device login, paginated entitlement reads, and 401 re-login</td></tr><tr><td><code>src/storage/deviceIdentity.ts</code></td><td>Creating and reusing the guest device ID</td></tr><tr><td><code>src/services/collection.ts</code></td><td>Mapping entitlements to pets and egg counts, with ownership checks</td></tr><tr><td><code>src/services/starter-dog.ts</code></td><td>The starter Dog trigger and confirmation</td></tr><tr><td><code>src/services/egg-awards.ts</code></td><td>The statistic update, pending trip, and read-only reconciliation</td></tr><tr><td><code>src/services/hatching.ts</code></td><td>The idempotent consume and result confirmation</td></tr><tr><td><code>src/game/meadow-trip.ts</code></td><td>Search progress and the moment a trip earns an egg</td></tr><tr><td><code>src/game/target-round.ts</code></td><td>Round rules, separate from network and UI</td></tr><tr><td><code>src/config/</code></td><td>Namespace-specific item, statistic, and reward IDs</td></tr><tr><td><code>server/ags-proxy.js</code></td><td>The production allowlist proxy and CORS handling</td></tr><tr><td><code>scripts/build-hosting.mjs</code></td><td>Production Worker packaging</td></tr></table>
+
+<h2>Hatch your own</h2><p>Start with a short loop players want to repeat. Give each piece of online state a clear owner, set up the catalog and reward rules, then connect one step at a time: sign in, read ownership, earn an egg, hatch it, and reveal the confirmed pet. When you're ready to ship, move the earning step to a trusted service.</p>
+<div class="links"><a class="button" href="https://accelbyte.github.io/sa-hatch-a-pet/">Play Hatch a Pet</a> <a class="button secondary" href="https://github.com/AccelByte/sa-hatch-a-pet">Get the code</a> <a class="button secondary" href="https://prod.gamingservices.accelbyte.io/auth/register?utm_source=github&amp;utm_medium=sa-content">Create an AGS account</a></div>
+
+
+</main></div><script>
+const toc = document.querySelector('.toc');
+const mobile = window.matchMedia('(max-width: 900px)');
+const setNavigation = () => { toc.open = !mobile.matches; };
+setNavigation(); mobile.addEventListener('change', setNavigation);
+const sectionLinks = [...document.querySelectorAll('.sidebar a[href^="#"]')];
+const sections = sectionLinks.map(link => document.querySelector(link.getAttribute('href')));
+let scheduled = false;
+function highlightSection() {
+  scheduled = false;
+  let active = -1;
+  sections.forEach((section, index) => { if (section.getBoundingClientRect().top <= 120) active = index; });
+  sectionLinks.forEach((link, index) => {
+    if (index === active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(highlightSection); } }, {passive: true});
+window.addEventListener('resize', highlightSection);
+sectionLinks.forEach(link => link.addEventListener('click', () => { if (mobile.matches) toc.open = false; }));
+highlightSection();
+</script></body></html>

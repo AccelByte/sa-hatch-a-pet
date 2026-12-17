@@ -1,0 +1,6 @@
+.egg-artwork { position: relative; width: min(100%, 22rem); aspect-ratio: 1; margin-inline: auto; }
+.egg-artwork-shell { display: block; width: 100%; height: 100%; object-fit: contain; }
+.egg-artwork-sparkles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Both states remain readable without animation. */
+
+.egg-artwork-rare .egg-artwork-shell { filter: hue-rotate(155deg) saturate(1.35); }

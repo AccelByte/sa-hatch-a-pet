@@ -1,0 +1,23 @@
+:root {
+  --cream: #fffaf0;
+  --paper: #fffdf8;
+  --ink: #463b31;
+  --muted: #756b60;
+  --sage-100: #e7efd6;
+  --sage-200: #d0e0b4;
+  --sage-400: #96bd72;
+  --sage-700: #47704d;
+  --sage-800: #34563d;
+  --sky: #dcefed;
+  --butter: #f4dc83;
+  --peach: #efb08a;
+  --lavender: #c8b8dc;
+  --bark: #805b42;
+  --focus: #214e45;
+  --font: ui-rounded, "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  --radius-sm: 0.9rem;
+  --radius-md: 1.4rem;
+  --radius-lg: 2rem;
+  --shadow: 0 1.25rem 3.5rem rgb(60 78 49 / 14%);
+  --content: 74rem;
+}

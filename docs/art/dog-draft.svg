@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1254" height="1254">
+  <!-- Draft: starter Dog portrait, hand-built to match the plush pets.
+       Biscuit body, chocolate floppy ears, caramel eye patch, cream muzzle and belly. -->
+  <defs>
+    <radialGradient id="biscuit" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#fbe5c2"/>
+      <stop offset=".55" stop-color="#f1c88f"/>
+      <stop offset="1" stop-color="#dea86c"/>
+    </radialGradient>
+    <radialGradient id="cream" cx="40%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset=".6" stop-color="#f9edd9"/>
+      <stop offset="1" stop-color="#ead6b8"/>
+    </radialGradient>
+    <radialGradient id="choc" cx="35%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#b98260"/>
+      <stop offset=".6" stop-color="#9b6646"/>
+      <stop offset="1" stop-color="#7c4d33"/>
+    </radialGradient>
+    <radialGradient id="caramel" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#d9a273"/>
+      <stop offset="1" stop-color="#c18657"/>
+    </radialGradient>
+    <radialGradient id="nose" cx="38%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#8a5a43"/>
+      <stop offset="1" stop-color="#4f2e20"/>
+    </radialGradient>
+    <radialGradient id="blush" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f4a3a0" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#f4a3a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tail" x1="0" y1="1" x2=".4" y2="0">
+      <stop offset="0" stop-color="#dea86c"/>
+      <stop offset=".7" stop-color="#f1c88f"/>
+      <stop offset="1" stop-color="#fbe5c2"/>
+    </linearGradient>
+
+    <!-- Felt texture: fine noise multiplied over the painted shapes, kept inside their alpha. -->
+    <filter id="felt" filterUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7" result="noise"/>
+      <feColorMatrix in="noise" type="matrix"
+        values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .22  0 0 0 .75 -.22" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="grainIn"/>
+      <feBlend in="grainIn" in2="SourceGraphic" mode="multiply"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+
+    <clipPath id="earClip"><path d="M392 360 C 300 340 228 420 222 540 C 216 650 250 730 312 740 C 372 750 404 680 414 600 C 426 500 440 400 392 360 Z"/></clipPath>
+    <clipPath id="pawClip"><ellipse cx="495" cy="1050" rx="92" ry="100"/><ellipse cx="759" cy="1050" rx="92" ry="100"/></clipPath>
+    <clipPath id="headClip"><ellipse cx="627" cy="560" rx="318" ry="272"/></clipPath>
+    <clipPath id="bodyClip"><path d="M627 640 C 860 640 975 820 965 960 C 958 1080 860 1140 627 1140 C 394 1140 296 1080 289 960 C 279 820 394 640 627 640 Z"/></clipPath>
+  </defs>
+
+  <g filter="url(#felt)">
+  <g transform="translate(600 1190) scale(1.24) translate(-627 -1150)">
+    <!-- Tail, wagging up on the viewer's right -->
+    <path d="M905 1000 C 1010 1000 1080 930 1090 840 C 1096 780 1080 735 1052 712" fill="none" stroke="url(#tail)" stroke-width="92" stroke-linecap="round"/>
+    <ellipse cx="1052" cy="712" rx="46" ry="46" fill="#f9edd9"/>
+
+    <!-- Body -->
+    <path d="M627 640 C 860 640 975 820 965 960 C 958 1080 860 1140 627 1140 C 394 1140 296 1080 289 960 C 279 820 394 640 627 640 Z" fill="url(#biscuit)"/>
+    <g clip-path="url(#bodyClip)">
+      <ellipse cx="627" cy="985" rx="200" ry="175" fill="url(#cream)"/>
+      <!-- Head shadow cast onto the body -->
+      <ellipse cx="627" cy="790" rx="300" ry="90" fill="#8a5a3c" opacity=".28" filter="url(#softer)"/>
+      <!-- Edge shading for volume -->
+      <path d="M627 640 C 860 640 975 820 965 960 C 958 1080 860 1140 627 1140 C 394 1140 296 1080 289 960 C 279 820 394 640 627 640 Z" fill="none" stroke="#b9875a" stroke-width="40" opacity=".35" filter="url(#soft)"/>
+    </g>
+
+    <!-- Front paws -->
+    <g>
+      <ellipse cx="495" cy="1050" rx="92" ry="100" fill="url(#biscuit)"/>
+      <ellipse cx="759" cy="1050" rx="92" ry="100" fill="url(#biscuit)"/>
+      <g clip-path="url(#pawClip)">
+        <ellipse cx="495" cy="1110" rx="96" ry="50" fill="#b9875a" opacity=".3" filter="url(#soft)"/>
+        <ellipse cx="759" cy="1110" rx="96" ry="50" fill="#b9875a" opacity=".3" filter="url(#soft)"/>
+      </g>
+      <g stroke="#6b402b" stroke-width="9" stroke-linecap="round" fill="none">
+        <path d="M466 1100 L 470 1138"/><path d="M524 1100 L 520 1138"/>
+        <path d="M730 1100 L 734 1138"/><path d="M788 1100 L 784 1138"/>
+      </g>
+    </g>
+
+    <!-- Head -->
+    <ellipse cx="627" cy="560" rx="318" ry="272" fill="url(#biscuit)"/>
+    <g clip-path="url(#headClip)">
+      <!-- Caramel patch around the viewer's right eye -->
+      <path d="M690 470 C 760 430 860 450 880 530 C 900 610 850 660 780 660 C 720 660 670 620 668 560 C 666 520 672 485 690 470 Z" fill="url(#caramel)"/>
+      <!-- Edge shading -->
+      <ellipse cx="627" cy="560" rx="318" ry="272" fill="none" stroke="#b9875a" stroke-width="44" opacity=".32" filter="url(#soft)"/>
+      <!-- Top highlight -->
+      <ellipse cx="540" cy="400" rx="170" ry="90" fill="#fff6e6" opacity=".35" filter="url(#softer)"/>
+      <!-- Center seam -->
+      <path d="M627 292 C 622 340 622 380 627 420" fill="none" stroke="#c4936a" stroke-width="5" stroke-dasharray="12 10" stroke-linecap="round" opacity=".6"/>
+    </g>
+
+    <!-- Floppy ears -->
+    <g id="earL">
+      <path d="M392 360 C 300 340 228 420 222 540 C 216 650 250 730 312 740 C 372 750 404 680 414 600 C 426 500 440 400 392 360 Z" fill="url(#choc)"/>
+      <path d="M392 360 C 300 340 228 420 222 540 C 216 650 250 730 312 740 C 372 750 404 680 414 600 C 426 500 440 400 392 360 Z" fill="none" stroke="#5e3826" stroke-width="30" opacity=".3" filter="url(#soft)" clip-path="url(#earClip)"/>
+      <path d="M368 400 C 300 420 262 500 262 590 C 262 650 280 690 312 700" fill="none" stroke="#c99878" stroke-width="5" stroke-dasharray="12 10" stroke-linecap="round" opacity=".55"/>
+    </g>
+    <use href="#earL" transform="translate(1254 0) scale(-1 1)"/>
+
+    <!-- Muzzle -->
+    <ellipse cx="627" cy="672" rx="138" ry="100" fill="url(#cream)"/>
+
+    <!-- Blush -->
+    <ellipse cx="445" cy="665" rx="62" ry="40" fill="url(#blush)"/>
+    <ellipse cx="809" cy="665" rx="62" ry="40" fill="url(#blush)"/>
+
+    <!-- Eyes -->
+    <ellipse cx="505" cy="565" rx="35" ry="41" fill="#4a2a1d"/>
+    <ellipse cx="749" cy="565" rx="35" ry="41" fill="#4a2a1d"/>
+    <ellipse cx="494" cy="551" rx="9" ry="10" fill="#fff" opacity=".55"/>
+    <ellipse cx="738" cy="551" rx="9" ry="10" fill="#fff" opacity=".55"/>
+
+    <!-- Nose -->
+    <path d="M585 628 C 585 610 669 610 669 628 C 669 650 645 668 627 668 C 609 668 585 650 585 628 Z" fill="url(#nose)"/>
+    <ellipse cx="610" cy="626" rx="13" ry="7" fill="#fff" opacity=".35"/>
+
+    <!-- Tongue and mouth -->
+    <path d="M606 708 C 606 748 648 748 648 708 Z" fill="#f08d8d"/>
+    <path d="M627 714 L 627 734" stroke="#d66f72" stroke-width="5" stroke-linecap="round"/>
+    <g fill="none" stroke="#4a2a1d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M627 668 L 627 698"/>
+      <path d="M572 694 C 590 718 616 716 627 698 C 638 716 664 718 682 694"/>
+    </g>
+  </g>
+  </g>
+</svg>

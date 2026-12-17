@@ -1,0 +1,12 @@
+{
+  "namespace": "sademo-hatchapet",
+  "statCode": "hap-completed-trips",
+  "rewardCode": "hap-trip-egg",
+  "rewardId": "6adc314f2362993e99437764",
+  "updateStrategy": "MAX",
+  "maxAwarded": 2147483647,
+  "maxAwardedPerUser": 2147483647,
+  "rareStatCode": "hap-hard-trips",
+  "rareRewardId": "6adc31502f224f4dbfec6abf",
+  "rareRewardCode": "hap-hard-trip-egg"
+}

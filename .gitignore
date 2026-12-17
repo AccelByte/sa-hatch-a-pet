@@ -1,0 +1,40 @@
+# Dependencies and builds
+node_modules/
+dist/
+dist-ssr/
+
+# Local configuration
+.env
+.env.local
+.env.*.local
+*.local
+
+# Logs
+logs/
+*.log
+pnpm-debug.log*
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?
+
+# Tests and playtest notes (kept locally, not published)
+tests/
+*.test.ts
+*.test.tsx
+*.test.js
+docs/playtest/
+
+# Local test harnesses and captured session evidence
+work/
+.claude/
+docs/ags-plans/evidence/
+
+# Local deploy workspaces (e.g. ChatGPT site publish)
+sites/
+
+# Article authoring files (local screenshots and render scripts)
+article-assets/
